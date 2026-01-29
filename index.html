@@ -1,0 +1,661 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Phiếu Học Tập Tương Tác: Theories of Life on Mars</title>
+    <style>
+        /* * PHẦN 1: CSS - ĐỊNH DẠNG GIAO DIỆN
+         * Giáo viên có thể chỉnh sửa màu sắc, phông chữ tại đây.
+         */
+        
+        :root {
+            --primary-color: #2c3e50; /* Màu chính: Xanh đậm */
+            --accent-color: #3498db;  /* Màu nhấn: Xanh dương */
+            --bg-color: #f4f4f4;      /* Màu nền tổng thể */
+            --paper-color: #ffffff;   /* Màu nền giấy */
+            --text-color: #333333;    /* Màu chữ */
+            --correct-color: #27ae60; /* Màu đúng: Xanh lá */
+            --wrong-color: #c0392b;   /* Màu sai: Đỏ */
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--bg-color);
+            margin: 0;
+            padding: 20px;
+            color: var(--text-color);
+            line-height: 1.6;
+        }
+
+        /* Khung giấy A4 */
+        .a4-container {
+            background-color: var(--paper-color);
+            max-width: 210mm; /* Khổ A4 chiều rộng */
+            min-height: 297mm;
+            margin: 0 auto;
+            padding: 40px;
+            box-shadow: 0 0 15px rgba(0,0,0,0.1);
+            position: relative;
+        }
+
+        /* Header: Thông tin bài học */
+        header {
+            border-bottom: 2px solid var(--primary-color);
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+        }
+
+        h1 {
+            color: var(--primary-color);
+            margin: 0;
+            font-size: 24px;
+            text-transform: uppercase;
+        }
+
+        .sub-header {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 10px;
+            font-weight: bold;
+            color: #555;
+        }
+
+        /* Ô nhập thông tin học sinh */
+        .student-info {
+            background: #e8f6f3;
+            padding: 15px;
+            border-radius: 5px;
+            margin-bottom: 20px;
+            display: flex;
+            gap: 20px;
+            align-items: center;
+        }
+
+        .student-info input {
+            padding: 8px;
+            border: 1px solid #ccc;
+            border-radius: 4px;
+            flex: 1;
+        }
+
+        /* Đồng hồ đếm ngược (Sticky top) */
+        .timer-bar {
+            position: sticky;
+            top: 0;
+            background: var(--primary-color);
+            color: white;
+            padding: 10px 20px;
+            text-align: center;
+            font-weight: bold;
+            font-size: 18px;
+            z-index: 1000;
+            margin: -40px -40px 20px -40px; /* Tràn viền container */
+            box-shadow: 0 2px 5px rgba(0,0,0,0.2);
+            border-bottom: 3px solid var(--accent-color);
+        }
+
+        /* BỐ CỤC 2 CỘT */
+        .main-content {
+            display: grid;
+            grid-template-columns: 1fr 1fr; /* Chia đôi 50-50 */
+            gap: 30px;
+            height: 800px; /* Chiều cao cố định để cuộn */
+        }
+
+        /* Cột trái: Bài đọc */
+        .reading-text {
+            padding-right: 15px;
+            overflow-y: auto; /* Thanh cuộn */
+            border-right: 2px dashed #ccc;
+            text-align: justify;
+            font-family: 'Times New Roman', Times, serif; /* Font chữ chân phương cho bài đọc */
+            font-size: 18px;
+        }
+
+        .reading-text h2 {
+            text-align: center;
+            font-size: 20px;
+            margin-bottom: 5px;
+        }
+        
+        .reading-text p {
+            margin-bottom: 15px;
+        }
+
+        /* Đánh dấu dòng/đoạn để highlight khi giải thích */
+        .highlight-text {
+            background-color: yellow;
+            transition: background 0.5s;
+        }
+
+        /* Cột phải: Câu hỏi */
+        .question-panel {
+            overflow-y: auto;
+            padding-left: 5px;
+        }
+
+        .question-item {
+            margin-bottom: 20px;
+            padding: 10px;
+            border-bottom: 1px solid #eee;
+            border-radius: 5px;
+        }
+
+        .question-title {
+            font-weight: bold;
+            margin-bottom: 8px;
+            color: var(--primary-color);
+        }
+
+        .options label {
+            display: block;
+            margin-bottom: 5px;
+            cursor: pointer;
+            padding: 5px;
+            border-radius: 4px;
+        }
+
+        .options label:hover {
+            background-color: #f0f0f0;
+        }
+
+        /* Định dạng câu hỏi tóm tắt (Q8-10) */
+        .summary-box {
+            background-color: #f9f9f9;
+            padding: 10px;
+            border: 1px solid #ddd;
+            margin-top: 10px;
+        }
+
+        /* Nút điều khiển */
+        .controls {
+            text-align: center;
+            margin-top: 30px;
+            padding-top: 20px;
+            border-top: 2px solid var(--primary-color);
+        }
+
+        .btn {
+            padding: 12px 30px;
+            font-size: 16px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            margin: 0 10px;
+            font-weight: bold;
+            text-transform: uppercase;
+            transition: all 0.3s;
+        }
+
+        .btn-submit {
+            background-color: var(--primary-color);
+            color: white;
+        }
+
+        .btn-submit:hover {
+            background-color: #1a252f;
+        }
+
+        .btn-reset {
+            background-color: #95a5a6;
+            color: white;
+        }
+
+        /* Kết quả & Giải thích */
+        #result-area {
+            display: none; /* Ẩn mặc định */
+            margin-top: 30px;
+            animation: fadeIn 0.5s;
+        }
+
+        .score-card {
+            text-align: center;
+            background: #eaf2f8;
+            padding: 20px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+        }
+
+        .score-number {
+            font-size: 36px;
+            font-weight: bold;
+            color: var(--accent-color);
+        }
+
+        .explanation-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+            font-size: 14px;
+        }
+
+        .explanation-table th, .explanation-table td {
+            border: 1px solid #ddd;
+            padding: 8px;
+            text-align: left;
+        }
+
+        .explanation-table th {
+            background-color: var(--primary-color);
+            color: white;
+        }
+
+        /* Checklist tự đánh giá */
+        .self-check {
+            margin-top: 40px;
+            border: 2px solid #555;
+            padding: 20px;
+            page-break-inside: avoid;
+        }
+        
+        .check-item {
+            display: flex;
+            justify-content: space-between;
+            border-bottom: 1px dashed #999;
+            padding: 5px 0;
+        }
+
+        /* Trạng thái Đúng/Sai */
+        .correct-answer {
+            color: var(--correct-color);
+            font-weight: bold;
+        }
+        .wrong-answer {
+            color: var(--wrong-color);
+            text-decoration: line-through;
+        }
+        .user-selected {
+            font-weight: bold;
+        }
+
+        /* Animations */
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Responsive cho Mobile */
+        @media (max-width: 768px) {
+            .a4-container {
+                padding: 10px;
+                width: 100%;
+                max-width: 100%;
+            }
+            .main-content {
+                grid-template-columns: 1fr; /* Dồn thành 1 cột */
+                height: auto;
+            }
+            .reading-text {
+                max-height: 300px; /* Giới hạn chiều cao bài đọc trên mobile */
+                border-right: none;
+                border-bottom: 2px dashed #ccc;
+                padding-bottom: 20px;
+            }
+            .timer-bar {
+                margin: -10px -10px 10px -10px;
+            }
+        }
+
+        /* Chế độ IN ẤN */
+        @media print {
+            body { background-color: white; }
+            .a4-container { box-shadow: none; margin: 0; width: 100%; }
+            .timer-bar, .controls, .student-info input { display: none; }
+            .reading-text { height: auto; overflow: visible; border: none; }
+            .main-content { display: block; }
+            .question-panel { page-break-before: always; }
+            .student-info:after { content: "......................................................"; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="a4-container">
+        <div class="timer-bar" id="timer">Thời gian còn lại: 10:00</div>
+
+        <header>
+            <h1>PHIẾU HỌC TẬP: READING COMPREHENSION</h1>
+            <div class="sub-header">
+                <span>Môn: TIẾNG ANH THPT</span>
+                <span>Chủ đề: Theories of Life on Mars</span>
+            </div>
+        </header>
+
+        <div class="student-info">
+            <label>Họ và Tên:</label>
+            <input type="text" id="studentName" placeholder="Nhập họ tên của em...">
+            <label>Lớp:</label>
+            <input type="text" id="className" placeholder="Nhập lớp..." style="max-width: 100px;">
+        </div>
+
+        <div class="main-content">
+            
+            <div class="reading-text">
+                <h2>THEORIES OF LIFE ON MARS</h2>
+                
+                <p id="para1">In the mid-1700s, astronomers observed polar ice caps on Mars. William Herschel saw that the ice caps changed in size with the seasons. The presence of water and seasons, features present on Earth, prompted speculation that life might exist on Mars.</p>
+
+                <p id="para2">Improved telescopes in the nineteenth century further fueled these speculations. <b>They</b> allowed Mars’s surface features to be identified. In 1877, an Italian astronomer, Giovanni Schiapareli, used a 22-centimeter telescope to draw the first map of Mars. His map depicted long lines that he called <i>canali</i>, the Italian word for channels. But his term was mistakenly translated into English as canals. Because channels are usually natural and canals are manmade, the mistake gave birth to imaginative theories of life on Mars over the next 100 years.</p>
+
+                <p id="para3">The leading proponent of the view that the canals were built by intelligent beings was an American astronomer, Percival Lowell. At the Lowell Observatory in the high altitude and clear air of Flagstaff, Arizona, Lowell studied Mars extensively and made detailed drawings of its surface features. He published books about his Mars studies, including <i>Mars and Its Canals</i> in 1906 and <i>Mars As the Abode of Life</i> in 1908. Lowell proposed that the canals had been constructed by a long-extinct civilization as an elaborate irrigation system. The canals <b>conveyed</b> water from the polar regions to the dry population centers of the planet. Lowell’s ideas were embraced by popular culture. The British novelist H.G. Wells wrote the most famous novel describing life on Mars, <i>War of the Worlds</i>. He imagined that Martians invaded Earth in order to flee the death of their own planet.</p>
+
+                <p id="para4">Bigger and better telescope lenses in the twentieth century failed to confirm that the features Lowell observed really were canals. In fact, they ultimately were shown to be optical illusions.</p>
+
+                <p id="para5">Life on Mars was dealt a further blow beginning in 1965. The United States launched the Mariner spacecrafts to fly close to the surface to take photographs and test the atmosphere. Those probes showed that Mars has a thin atmosphere made mostly of carbon dioxide and that the polar ice caps are frozen dioxide, not water. The photos revealed that Mars had no rivers, oceans, or any other visible signs of life. Scientists concluded that Mars’ thin atmosphere and lack of a magnetic field made it vulnerable to harmful cosmic radiation. Biological and soil experiments were conducted by the Viking project in 1976. To the scientists’ surprise, the test showed that Mars’s surface has no organic matter at all. Thus the present view is that Mars is a dead planet, though there may have been life early in its history that later became extinct.</p>
+
+                <p id="para6">Beginning in 1996, the United States launched a highly successful series of landings on Mars. While they have not found life, they have expanded our knowledge of Martian geology and chemistry. A robotic exploration vehicle in 2001 sent back to Earth spectacular images of Mars’s terrain. Other missions have detected hydrogen and methane. In 2004, Martian vehicles provided conclusive evidence that water existed in the distant past. Additional American missions have been planned through 2009. The European Space Agency wants to land humans on Mars by 2035. And in 2004, the American President declared a national goal of sending astronauts to land on and explore Mars.</p>
+            </div>
+
+            <div class="question-panel">
+                <form id="quizForm">
+                    <div class="question-item" id="q1-box">
+                        <div class="question-title">Question 1: The word "they" in paragraph 2 refers to...</div>
+                        <div class="options">
+                            <label><input type="radio" name="q1" value="A"> A. ice caps</label>
+                            <label><input type="radio" name="q1" value="B"> B. water and reasons</label>
+                            <label><input type="radio" name="q1" value="C"> C. improved telescopes</label>
+                            <label><input type="radio" name="q1" value="D"> D. speculations</label>
+                        </div>
+                    </div>
+
+                    <div class="question-item" id="q2-box">
+                        <div class="question-title">Question 2: According to paragraph 2, the first map of Mars showed which of the following surface feature?</div>
+                        <div class="options">
+                            <label><input type="radio" name="q2" value="A"> A. mountains</label>
+                            <label><input type="radio" name="q2" value="B"> B. craters</label>
+                            <label><input type="radio" name="q2" value="C"> C. deserts</label>
+                            <label><input type="radio" name="q2" value="D"> D. canals</label>
+                        </div>
+                    </div>
+
+                    <div class="question-item" id="q3-box">
+                        <div class="question-title">Question 3: What does the author imply about water on Mars?</div>
+                        <div class="options">
+                            <label><input type="radio" name="q3" value="A"> A. It never existed because Mars has no oxygen.</label>
+                            <label><input type="radio" name="q3" value="B"> B. It disappeared because of Mars’ thin atmosphere and cosmic radiation.</label>
+                            <label><input type="radio" name="q3" value="C"> C. It was carried by manmade canals.</label>
+                            <label><input type="radio" name="q3" value="D"> D. It was used to irrigate the deserts.</label>
+                        </div>
+                    </div>
+
+                    <div class="question-item" id="q4-box">
+                        <div class="question-title">Question 4: The word "conveyed" in paragraph 3 is closest in meaning to...</div>
+                        <div class="options">
+                            <label><input type="radio" name="q4" value="A"> A. evaporated</label>
+                            <label><input type="radio" name="q4" value="B"> B. collected</label>
+                            <label><input type="radio" name="q4" value="C"> C. transported</label>
+                            <label><input type="radio" name="q4" value="D"> D. condensed</label>
+                        </div>
+                    </div>
+
+                    <div class="question-item" id="q5-box">
+                        <div class="question-title">Question 5: Why does the author mention H.G. Wells’s novel, War of the Worlds?</div>
+                        <div class="options">
+                            <label><input type="radio" name="q5" value="A"> A. To show that another astronomer agreed with Lowell</label>
+                            <label><input type="radio" name="q5" value="B"> B. To give an example of how Lowell’s view was adopted by popular culture</label>
+                            <label><input type="radio" name="q5" value="C"> C. To identify a famous novel of the early 1900s</label>
+                            <label><input type="radio" name="q5" value="D"> D. To prove that there were canals on Mars</label>
+                        </div>
+                    </div>
+
+                    <div class="question-item" id="q6-box">
+                        <div class="question-title">Question 6: According to the passage, which of the following is NOT true about Mars?</div>
+                        <div class="options">
+                            <label><input type="radio" name="q6" value="A"> A. It has methane.</label>
+                            <label><input type="radio" name="q6" value="B"> B. It had water at one time.</label>
+                            <label><input type="radio" name="q6" value="C"> C. It has a thick atmosphere.</label>
+                            <label><input type="radio" name="q6" value="D"> D. Its surface has no organic matter.</label>
+                        </div>
+                    </div>
+
+                    <div class="question-item" id="q7-box">
+                        <div class="question-title">Question 7: Which of the following can be inferred from paragraph 5 about Earth?</div>
+                        <div class="options">
+                            <label><input type="radio" name="q7" value="A"> A. Its atmosphere is made mostly of carbon dioxide and water.</label>
+                            <label><input type="radio" name="q7" value="B"> B. Its atmosphere is thinner than Mars’s.</label>
+                            <label><input type="radio" name="q7" value="C"> C. Its oceans were once frozen carbon dioxide.</label>
+                            <label><input type="radio" name="q7" value="D"> D. Its magnetic field protects life forms from cosmic radiation.</label>
+                        </div>
+                    </div>
+
+                    <div class="question-item" id="summary-box">
+                        <div class="question-title" style="color:var(--wrong-color);">Questions 8-10: Summary</div>
+                        <p style="font-size: 0.9em; font-style: italic;">
+                            Complete the summary by selecting the <b>THREE</b> answer choices that express the most important ideas in the passage.
+                        </p>
+                        <div class="summary-box">
+                            <strong>This passage discusses the history of theories of life on Mars.</strong>
+                            <div class="options" style="margin-top:10px;">
+                                <label><input type="checkbox" name="summary" value="A"> A. H.G. Wells wrote War of the Worlds.</label>
+                                <label><input type="checkbox" name="summary" value="B"> B. The Italian word for channels is canali.</label>
+                                <label><input type="checkbox" name="summary" value="C"> C. Observations of polar ice caps and canals suggested that life existed.</label>
+                                <label><input type="checkbox" name="summary" value="D"> D. Recent space probes have proved that life is lacking.</label>
+                                <label><input type="checkbox" name="summary" value="E"> E. Improved telescopes showed that there are no canals (proved to be illusions).</label>
+                                <label><input type="checkbox" name="summary" value="F"> F. The Viking project conducted soil surveys on Mars.</label>
+                            </div>
+                        </div>
+                    </div>
+
+                </form>
+            </div>
+        </div>
+
+        <div class="controls">
+            <button class="btn btn-submit" onclick="gradeTest()">CHẤM ĐIỂM (FINISH)</button>
+            <button class="btn btn-reset" onclick="resetTest()">LÀM LẠI (RESET)</button>
+        </div>
+
+        <div id="result-area">
+            <div class="score-card">
+                <h3>KẾT QUẢ CỦA BẠN</h3>
+                <div class="score-number" id="finalScore">0/10</div>
+                <p id="feedbackMessage">Hãy cố gắng hơn nhé!</p>
+            </div>
+
+            <h3>BẢNG GIẢI THÍCH CHI TIẾT (EXPLANATORY ANSWERS)</h3>
+            <table class="explanation-table">
+                <thead>
+                    <tr>
+                        <th width="10%">Câu</th>
+                        <th width="10%">Đáp án</th>
+                        <th>Giải thích chi tiết (Dựa trên bài đọc)</th>
+                    </tr>
+                </thead>
+                <tbody id="explanationBody">
+                    </tbody>
+            </table>
+
+            <div class="self-check">
+                <h3 style="text-align: center; text-transform: uppercase;">Checklist Tự Đánh Giá</h3>
+                <div class="check-item">
+                    <span>1. Đọc hiểu chi tiết (Detail)</span>
+                    <span>.../ 4 điểm</span>
+                </div>
+                <div class="check-item">
+                    <span>2. Từ vựng trong ngữ cảnh (Vocabulary)</span>
+                    <span>.../ 2 điểm</span>
+                </div>
+                <div class="check-item">
+                    <span>3. Suy luận (Inference)</span>
+                    <span>.../ 1 điểm</span>
+                </div>
+                <div class="check-item">
+                    <span>4. Tóm tắt ý chính (Summary)</span>
+                    <span>.../ 3 điểm</span>
+                </div>
+                <div style="margin-top: 15px; font-weight: bold; text-align: right;">
+                    TỔNG ĐIỂM: <span id="checklist-total">...</span>/ 10
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // --- CẤU HÌNH ---
+        const totalTimeMinutes = 10; // Thời gian làm bài (phút)
+        
+        // --- ĐÁP ÁN ĐÚNG ---
+        // Sửa đáp án tại đây nếu cần (C, D, B, C...)
+        const correctAnswers = {
+            q1: 'C',
+            q2: 'D',
+            q3: 'B',
+            q4: 'C',
+            q5: 'B',
+            q6: 'C',
+            q7: 'D',
+            // Câu 8,9,10 là câu chọn nhiều đáp án (Summary)
+            // Trong đề bài gốc, đáp án là 8.C, 9.D, 10.E -> Tức là chọn C, D, E
+            summary: ['C', 'D', 'E'] 
+        };
+
+        // --- DỮ LIỆU GIẢI THÍCH ---
+        const explanations = {
+            q1: "Đoạn 2: 'Improved telescopes... <b>They</b> allowed...' -> 'They' thay thế cho 'Improved telescopes' ở câu trước.",
+            q2: "Đoạn 2: 'His map depicted long lines that he called <b>canali</b>... translated into English as <b>canals</b>.'",
+            q3: "Đoạn 5: 'Mars’ thin atmosphere and lack of a magnetic field made it vulnerable...' -> Nước biến mất do khí quyển mỏng (thin atmosphere) và bức xạ vũ trụ.",
+            q4: "Đoạn 3: 'The canals <b>conveyed</b> water...' -> Conveyed nghĩa là vận chuyển, đồng nghĩa với <b>Transported</b>.",
+            q5: "Đoạn 3: 'Lowell’s ideas were embraced by popular culture. The British novelist H.G. Wells...' -> Ví dụ minh họa cho việc quan điểm của Lowell đi vào văn hóa đại chúng.",
+            q6: "Đoạn 5: 'Mars has a <b>thin</b> atmosphere'. Đáp án C nói 'thick atmosphere' -> Đây là điều KHÔNG đúng (NOT true).",
+            q7: "Đoạn 5: Sao Hỏa thiếu từ trường (lack of magnetic field) nên bị tổn thương. Suy ra Trái Đất có từ trường để bảo vệ sự sống.",
+            summary: "Các ý chính:<br>- C: Quan sát băng ở cực và 'kênh đào' gợi ý có sự sống (Đoạn 1,2).<br>- D: Các tàu thăm dò gần đây chứng minh thiếu sự sống (Đoạn 5,6).<br>- E: Kính thiên văn cải tiến cho thấy kênh đào chỉ là ảo giác (Đoạn 4)."
+        };
+
+        // --- BIẾN HỆ THỐNG ---
+        let timeRemaining = totalTimeMinutes * 60;
+        let timerInterval;
+        let isSubmitted = false;
+
+        // --- KHỞI TẠO ---
+        window.onload = function() {
+            startTimer();
+        };
+
+        // Hàm đếm ngược
+        function startTimer() {
+            timerInterval = setInterval(() => {
+                if (timeRemaining <= 0) {
+                    clearInterval(timerInterval);
+                    alert("Hết giờ làm bài!");
+                    gradeTest();
+                    return;
+                }
+                timeRemaining--;
+                displayTime();
+            }, 1000);
+        }
+
+        function displayTime() {
+            const m = Math.floor(timeRemaining / 60);
+            const s = timeRemaining % 60;
+            document.getElementById('timer').innerText = `Thời gian còn lại: ${m}:${s < 10 ? '0' : ''}${s}`;
+        }
+
+        // --- HÀM CHẤM ĐIỂM (CỐT LÕI) ---
+        function gradeTest() {
+            if (isSubmitted) return; // Chặn bấm nhiều lần
+            isSubmitted = true;
+            clearInterval(timerInterval);
+
+            let score = 0;
+            const form = document.getElementById('quizForm');
+            let explanationHTML = "";
+
+            // 1. Chấm câu trắc nghiệm đơn (Q1 - Q7)
+            for (let i = 1; i <= 7; i++) {
+                const qKey = 'q' + i;
+                const userVal = form[qKey].value; // Lấy giá trị user chọn (A/B/C/D hoặc rỗng)
+                const correctVal = correctAnswers[qKey];
+                const qBox = document.getElementById(qKey + '-box');
+
+                // Logic so sánh
+                let isCorrect = (userVal === correctVal);
+                if (isCorrect) score++;
+
+                // Đổi màu giao diện
+                if (isCorrect) {
+                    qBox.style.borderLeft = "5px solid var(--correct-color)";
+                    qBox.style.backgroundColor = "#eafaf1";
+                } else {
+                    qBox.style.borderLeft = "5px solid var(--wrong-color)";
+                    qBox.style.backgroundColor = "#fadbd8";
+                }
+
+                // Tạo dòng giải thích
+                explanationHTML += `
+                    <tr>
+                        <td><strong>${i}</strong></td>
+                        <td>
+                            <span class="${isCorrect ? 'correct-answer' : 'wrong-answer'}">
+                                ${userVal || 'Không chọn'}
+                            </span> 
+                            ${!isCorrect ? ` <span class="correct-answer">(${correctVal})</span>` : ''}
+                        </td>
+                        <td>${explanations[qKey]}</td>
+                    </tr>
+                `;
+            }
+
+            // 2. Chấm câu Summary (Q8-10) - Multi Select
+            // Logic: Mỗi lựa chọn đúng trong nhóm (C, D, E) được tính là 1 điểm (tương ứng câu 8, 9, 10)
+            const summaryCheckboxes = document.querySelectorAll('input[name="summary"]:checked');
+            let userSummary = [];
+            summaryCheckboxes.forEach((cb) => userSummary.push(cb.value));
+            
+            // Tìm số đáp án đúng user chọn được
+            let summaryCorrectCount = 0;
+            correctAnswers.summary.forEach(ans => {
+                if (userSummary.includes(ans)) summaryCorrectCount++;
+            });
+
+            score += summaryCorrectCount; // Cộng vào tổng điểm
+            
+            // Xử lý giao diện phần Summary
+            const summaryBox = document.getElementById('summary-box');
+            if(summaryCorrectCount === 3 && userSummary.length === 3) {
+                 summaryBox.style.borderLeft = "5px solid var(--correct-color)";
+            } else {
+                 summaryBox.style.borderLeft = "5px solid var(--wrong-color)";
+            }
+
+             explanationHTML += `
+                    <tr>
+                        <td><strong>8-10</strong></td>
+                        <td>
+                            Bạn chọn: ${userSummary.join(', ') || 'Trống'}<br>
+                            Đúng: ${summaryCorrectCount}/3
+                        </td>
+                        <td>${explanations.summary}</td>
+                    </tr>
+                `;
+
+            // --- HIỂN THỊ KẾT QUẢ ---
+            document.getElementById('result-area').style.display = 'block';
+            document.getElementById('explanationBody').innerHTML = explanationHTML;
+            document.getElementById('finalScore').innerText = `${score}/10`;
+            document.getElementById('checklist-total').innerText = score;
+
+            // Nhận xét
+            let feedback = "";
+            if (score >= 9) feedback = "Xuất sắc! (Excellent)";
+            else if (score >= 7) feedback = "Khá tốt! (Good job)";
+            else if (score >= 5) feedback = "Trung bình (Average)";
+            else feedback = "Cần cố gắng đọc kỹ hơn (Try harder)";
+            document.getElementById('feedbackMessage').innerText = feedback;
+
+            // Scroll xuống kết quả
+            document.getElementById('result-area').scrollIntoView({ behavior: 'smooth' });
+        }
+
+        // --- HÀM RESET ---
+        function resetTest() {
+            if(confirm("Bạn có chắc muốn làm lại từ đầu không?")) {
+                document.getElementById('quizForm').reset();
+                window.scrollTo(0, 0);
+                location.reload(); // Reload trang để reset sạch sẽ
+            }
+        }
+    </script>
+</body>
+</html>
